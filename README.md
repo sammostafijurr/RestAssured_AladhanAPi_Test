@@ -1,31 +1,20 @@
-# AlAdhan API Test Automation
+# AlAdhan calendar and prayer time API checks
 
-A Java API testing project that uses REST Assured to check the AlAdhan API. The checks send HTTP GET requests, assert an HTTP `200 OK` response, and log the responses for inspection.
+I used Java and REST Assured to send GET requests to AlAdhan. The checks assert HTTP 200 and log the response body for review. A successful request tells me the endpoint responded. I still need to check the returned dates, time zone and prayer times separately.
 
-## What I implemented
+## Requests covered
 
-- Added checks for the current date, time, and Unix timestamp using the `Europe/London` time zone.
-- Added a check for the prayer-time calculation methods endpoint.
-- Added calendar checks using geographic coordinates, a city and country, and a street address. Hijri calendar checks use coordinates and city/country.
-- Added a prayer-time lookup by city and country.
-- Centralized request URLs and sample inputs in `src/main/java/uti/Baseuri.java`.
+| Area | Inputs |
+| --- | --- |
+| Date, time and Unix timestamp | Europe/London |
+| Prayer times | City and country, plus a separate request for calculation methods |
+| Gregorian calendar | Coordinates, city and country, or street address |
+| Hijri calendar | Coordinates or city and country |
 
-## Tech stack
+The [shared request definitions](src/main/java/uti/Baseuri.java) contain the URLs and sample inputs. The [Hijri calendar test](src/test/java/Times/Hijri_Calendar.java) is a short example of a coordinate-based request.
 
-- Java 11
-- REST Assured 4.4.0
-- Maven
-- JUnit annotations in the test code; TestNG is declared in the Maven configuration
+## What to check before running
 
-## Project layout
+The project uses Java 11, Maven and REST Assured 4.4.0. It calls the live API and needs internet access. Most checks are under `src/main/java`. The code uses JUnit annotations while the Maven configuration declares TestNG. The runner and test locations need to be aligned before a single Maven command can reliably run the full set.
 
-- `src/main/java/`: Most endpoint checks, grouped by API feature, plus the shared request URLs.
-- `src/test/java/Times/Hijri_Calendar.java`: An active check for the Hijri calendar by coordinates.
-
-## Running the checks
-
-The current checkout needs test-runner cleanup before it can be documented as a one-command Maven suite. Align the JUnit imports with the Maven configuration, move checks into `src/test/java/`, and configure Maven to discover them. The checks call the live AlAdhan API and require internet access.
-
-## Current scope
-
-The active assertions check HTTP status codes, not response fields or schemas. A few class names suggest additional coverage, but the address-based Hijri check currently calls the Gregorian calendar endpoint, and two timing classes are wired to the timestamp endpoint. Those are not counted as separate endpoint coverage.
+I counted coverage by the URL each check actually calls. The address-based Hijri class calls a Gregorian endpoint, and two timing classes call the timestamp endpoint. Those classes don’t add coverage for the endpoints their names suggest.
